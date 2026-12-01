@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge"><title>Xing: The Interactive Notebook I Always Wanted - moomou</title><link rel="icon" type="image/png" href=favicon.ico /><meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta property="og:url" content="/posts/2026-12-01-xing/">
+	<meta property="og:site_name" content="moomou">
+	<meta property="og:title" content="Xing: The Interactive Notebook I Always Wanted">
+	<meta property="og:description" content="Introduction # Earlier this year, in Software for One, I wrote about using coding agents to build small personal tools in an afternoon. That shift has accelerated faster than I expected. AI coding has now unlocked the ability to create almost any software at scale, not just single-purpose menu-bar utilities, but full interactive systems with custom editors, isolated compute workers, AST analysis, and hot-reloadable plugin runtimes.
+When implementation is no longer the bottleneck, the idea matters a lot more. Taste, product judgment, and clarity about what actually creates friction in your workflow become the scarce part of building software.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-12-01T00:00:00+00:00">
+		<meta property="article:modified_time" content="2026-12-01T00:00:00+00:00">
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Xing: The Interactive Notebook I Always Wanted">
+	<meta name="twitter:description" content="Introduction # Earlier this year, in Software for One, I wrote about using coding agents to build small personal tools in an afternoon. That shift has accelerated faster than I expected. AI coding has now unlocked the ability to create almost any software at scale, not just single-purpose menu-bar utilities, but full interactive systems with custom editors, isolated compute workers, AST analysis, and hot-reloadable plugin runtimes.
+When implementation is no longer the bottleneck, the idea matters a lot more. Taste, product judgment, and clarity about what actually creates friction in your workflow become the scarce part of building software.">
+<link rel="stylesheet" type="text/css" media="screen" href="/css/normalize.css" />
+	<link rel="stylesheet" type="text/css" media="screen" href="/css/main.css" />
+	<link rel="stylesheet" type="text/css" href="/css/dark.css" media="(prefers-color-scheme: dark)" />
+	<link rel="stylesheet" type="text/css" href="/css/custom.css" />
+
+	<script src="/js/main.js"></script>
+	<script src="/js/scroll-nav.js"></script>
+
+	<link rel="stylesheet" type="text/css" href="/css/anchors.css" />
+<link rel="stylesheet" type="text/css" href="/css/scroll-nav.css" />
+
+</head>
+
+
+<body>
+	<div class="container wrapper post">
+		<div class="header">
+	<div class="branding">
+		<h1 class="site-title"><a href="/">moomou</a></h1><span class="site-tagline">(ﾉ≧∇≦)ﾉ ﾐ ┸┸</span></div>
+
+	<nav class="nav">
+		<ul class="flat">
+			
+			<li>
+				<a href="https://go.mou.dev/resume">Resume</a>
+			</li>
+			
+			<li>
+				<a href="https://paul.mou.dev/modelwatch/">ModelWatch</a>
+			</li>
+			<li><a href="https://github.com/moomou" rel="noopener">github</a></li></ul>
+	</nav>
+</div>
+
+
+
+		<div class="post-header">
+			<h1 class="title">Xing: The Interactive Notebook I Always Wanted</h1>
+      
+      <div class="meta">Posted at &mdash; Dec 1, 2026</div>
+      
+      
+		</div>
+
+    
+    <div id="table-of-contents">
+        <nav id="TableOfContents">
+  <ul>
+    <li><a href="#introduction">Introduction</a></li>
+    <li><a href="#what-notebooks-are-for-in-the-ai-coding-age">What Notebooks Are For in the AI Coding Age</a></li>
+    <li><a href="#core-ideas-in-xing">Core Ideas in Xing</a>
+      <ul>
+        <li><a href="#pure-stdlib-compute-worker-over-any-venv">Pure-Stdlib Compute Worker Over Any <code>.venv</code></a></li>
+        <li><a href="#linear-cell-level-branching">Linear Cell-Level Branching</a></li>
+        <li><a href="#isolated-sandbox-cells-with-ast-targeted-cow">Isolated Sandbox Cells with AST-Targeted CoW</a></li>
+        <li><a href="#ai-front-and-center-in-the-loop">AI Front and Center in the Loop</a></li>
+        <li><a href="#self-building-plugins-without-restarting-the-kernel">Self-Building Plugins Without Restarting the Kernel</a></li>
+        <li><a href="#keyboard-first-craft">Keyboard-First Craft</a></li>
+      </ul>
+    </li>
+    <li><a href="#sharing-the-idea-not-the-code">Sharing the Idea, Not the Code</a></li>
+  </ul>
+</nav>
+    </div>
+    
+
+		<div class="markdown">
+			<h2 id="introduction">
+  Introduction
+  <a href="#introduction" class="heading-anchor">#</a>
+</h2>
+<p>Earlier this year, in <a href="/posts/2026-04-28-software-for-one/">Software for One</a>, I wrote about using coding agents to build small personal tools in an afternoon. That shift has accelerated faster than I expected. AI coding has now unlocked the ability to create almost any software at scale, not just single-purpose menu-bar utilities, but full interactive systems with custom editors, isolated compute workers, AST analysis, and hot-reloadable plugin runtimes.</p>
+<p>When implementation is no longer the bottleneck, the idea matters a lot more. Taste, product judgment, and clarity about what actually creates friction in your workflow become the scarce part of building software.</p>
+<p>One tool that has annoyed me for years is the Python notebook. It is late 2026 and the default options for interactive Python compute are still JupyterHub and <a href="https://marimo.io/">Marimo</a>, and both still feel subpar in daily research work. Jupyter makes it too easy to corrupt global state, stores notebooks as noisy JSON that diffs poorly, has no native way to branch an experiment in place, and expects <code>ipykernel</code> inside every environment. Marimo fixes reactivity and uses plain Python files, but its strict single-definition DAG fights you the moment you want to compare two versions of the same model or variable, and it still wants its own package installed in your virtualenv.</p>
+<p>So I built <strong>xing</strong> (internally codenamed <code>loom</code>), the interactive Python notebook I always wanted. Here is a 34-second walkthrough from the <a href="https://paul.mou.dev/xing/">promo page</a>:</p>
+<figure class="post-video">
+  <video
+    src="https://paul.mou.dev/xing/assets/xing-demo.mp4"
+    poster="https://paul.mou.dev/xing/assets/poster.png"
+    controls
+    playsinline
+    preload="metadata"
+  ></video>
+  <figcaption>
+    34-second walkthrough of xing. Visit the <a href="https://paul.mou.dev/xing/#demo">promo page</a> for chapter markers and screenshots, or open the <a href="https://paul.mou.dev/xing/assets/xing-demo.mp4">MP4 directly</a>.
+  </figcaption>
+</figure>
+<h2 id="what-notebooks-are-for-in-the-ai-coding-age">
+  What Notebooks Are For in the AI Coding Age
+  <a href="#what-notebooks-are-for-in-the-ai-coding-age" class="heading-anchor">#</a>
+</h2>
+<p>Building xing was a good reminder of why having the right idea matters more than how fast an agent can emit code. The agent&rsquo;s first draft was a flashy 2D spatial node-graph canvas with dataflow wires and duplicated columns of cells whenever you branched. It looked busy, felt distinctly AI-generated, and was genuinely confusing to use. Pushing back on that, stripping the UI down to a minimalist top-down linear layout, and insisting on real workflow ergonomics is what made the project click.</p>
+<p>Midway through iterating, a bigger realization changed the goal of the project altogether. In an age where AI is already superhuman at writing software, what is an interactive notebook even for? You do not need a notebook to write boilerplate or assemble production pipelines anymore; a coding agent in a terminal does that faster and cleaner.</p>
+<p>What a notebook is really for now is <strong>learning, exploration, and experimentation</strong>: working through a concept from first principles, inspecting tensors and plots, testing why a model collapses into concentric circles instead of learning rotations, and iterating in tight scientific feedback loops.</p>
+<p>In that world, interactive computing should put AI front and center instead of bolting a chat sidebar onto a 2015 notebook UI. A human writes rough sketches, comments, or partial hypotheses, and relies on AI inside the live execution loop, with direct visibility into runtime shapes, upstream cells, tracebacks, and rendered plots, to fill in code, fix errors, run controlled ablations, and explain what actually happened.</p>
+<h2 id="core-ideas-in-xing">
+  Core Ideas in Xing
+  <a href="#core-ideas-in-xing" class="heading-anchor">#</a>
+</h2>
+<h3 id="pure-stdlib-compute-worker-over-any-venv">
+  Pure-Stdlib Compute Worker Over Any <code>.venv</code>
+  <a href="#pure-stdlib-compute-worker-over-any-venv" class="heading-anchor">#</a>
+</h3>
+<p>The only constraint I wanted to keep was my existing Python and <code>.venv</code> setup. Xing&rsquo;s compute worker uses only the Python standard library and communicates with the server over TCP JSONL, so you never have to install <code>ipykernel</code>, <code>marimo</code>, or any extra dependency into a research environment. You point it at any Python 3.10+ virtualenv (PyTorch, CUDA, scientific stacks) and attach immediately.</p>
+<p>Rich introspection turns on automatically whenever libraries like PyTorch, NumPy, Pandas, or Matplotlib are imported inside the active venv: a Tensor X-Ray with summary stats, NaN/Inf warnings, and slice scrubbing, <code>nn.Module</code> parameter views, paged DataFrames, and live streaming loss charts. Notebooks save as clean, git-diffable <code>.loom.py</code> Python files, and existing <code>.ipynb</code> or Marimo notebooks import directly.</p>
+<h3 id="linear-cell-level-branching">
+  Linear Cell-Level Branching
+  <a href="#linear-cell-level-branching" class="heading-anchor">#</a>
+</h3>
+<p>Trying two ideas side by side is the core loop of experimentation, and it is where most notebook tools fall apart. Copying a whole notebook or duplicating a column of downstream cells creates clutter you immediately regret maintaining.</p>
+<p>Xing keeps a strictly linear top-down flow. Clicking <strong>Fork</strong> (or pressing <code>f</code>) creates an inline variant tab inside <em>that exact cell</em>, for example <code>ReLU-64</code> alongside <code>SiLU-Fourier</code>, without duplicating anything below it. Execution scopes, outputs, and plots are cached by the cumulative upstream branch path (<code>v_0/v_1/.../v_i</code>). Flipping tabs flip-books cached downstream figures instantly, and an inline <strong>Compare</strong> view puts exported scalar metrics and rendered plots side by side. When one variant wins, <strong>Keep</strong> collapses it cleanly back into the main spine.</p>
+<h3 id="isolated-sandbox-cells-with-ast-targeted-cow">
+  Isolated Sandbox Cells with AST-Targeted CoW
+  <a href="#isolated-sandbox-cells-with-ast-targeted-cow" class="heading-anchor">#</a>
+</h3>
+<p>Half the mess in a working notebook comes from quick diagnostic probes: printing intermediate activations, perturbing model weights, or checking a sanity plot. In Jupyter, those probes share mutable global state and quietly invalidate or corrupt downstream cells.</p>
+<p>Pressing <code>s</code> after any cell inserts a dashed <strong>Sandbox</strong> side-spur. It inherits upstream memory through AST-targeted Copy-on-Write snapshotting and never feeds or marks downstream cells stale.</p>
+<p>Because <code>os.fork()</code> breaks active CUDA contexts, xing handles isolation inside the worker by inspecting the sandbox cell&rsquo;s AST and cloning only the variables it actually references. It passes a shared <code>copy.deepcopy</code> memo across those clones so internal aliasing stays intact on both CPU and GPU (for example, an <code>nn.Module</code> and its <code>Optimizer</code> keep pointing at the same cloned parameters while remaining decoupled from the parent scope). Large unreferenced datasets are never copied, and Python/NumPy/Torch RNG states plus <code>os.environ</code> are restored afterward. If a probe turns out to be worth keeping, one click promotes it into the main notebook.</p>
+<h3 id="ai-front-and-center-in-the-loop">
+  AI Front and Center in the Loop
+  <a href="#ai-front-and-center-in-the-loop" class="heading-anchor">#</a>
+</h3>
+<p>Interactive computing with AI turned out to need three distinct workflows rather than one generic chat box:</p>
+<ul>
+<li><strong>Cell-level <code>AI</code> / <code>Fix</code> (<code>copilot -p</code>)</strong>: Write a rough sketch, a comment, or half-working code in any cell and click <code>AI</code> (or <code>Fix</code> on a traceback). Instead of sending isolated cell text, xing builds live runtime context: upstream cells, live variable types, tensor shapes/dtypes/NaN flags, DataFrame column schemas, sibling variant metrics, the latest stdout and traceback, and the variable names downstream cells expect.</li>
+<li><strong>Parallel AI Experiment Orchestrator</strong>: Select any contiguous cell range <code>[start..end]</code> and state in natural language what can vary and what must stay fixed (for example, keep dataset generation and evaluation fixed while ablating model depth, width, or time embeddings). Xing spins up up to <code>N</code> warm isolated <code>.venv</code> workers with an AST-pruned minimal prefix so unrelated scratch cells are skipped, runs ablations in parallel across rounds, tracks live loss curves, visually inspects the rendered PNG plots, and lets you fork the winning ablation straight back into the notebook.</li>
+<li><strong>Persistent Studio Agent (<code>Ctrl+\</code>)</strong>: An always-running Copilot CLI agent session (<code>copilot --acp</code>) equipped with a small control CLI (<code>loom.agent_ctl</code>). It can read cells, inspect live variables, run non-destructive scratchpad probes, view rendered plots, launch or review experiments, walk through math from first principles, and edit cells or plugins directly.</li>
+</ul>
+<h3 id="self-building-plugins-without-restarting-the-kernel">
+  Self-Building Plugins Without Restarting the Kernel
+  <a href="#self-building-plugins-without-restarting-the-kernel" class="heading-anchor">#</a>
+</h3>
+<p>I built xing plugin-first around a small <a href="https://arxiv.org/abs/2608.25512">Cordis</a> spatiotemporal composability kernel with revertible effects, reactive coeffects, and transactional hot module reloading.</p>
+<p>Almost everything outside the core execution loop is a hot-reloadable plugin fiber: Run Tracker, Branch Diff, AI Assist, Experiment Orchestrator, Persistent Agent, Revision History, Host/GPU Telemetry, Error Jump, and the right-edge Cell Navigator.</p>
+<p>In practice, this turns the notebook into a tool that can evolve while you use it. During a real study in xing, when I wanted runtime stack traces linkified so clicking a frame jumped straight to the cell line, or wanted the variable X-Ray inspector to link back to the defining cell, I just asked the embedded agent to add it. The plugin hot-reloaded with automatic rollback on errors and zero server restarts, leaving my GPU kernel and trained weights untouched in memory.</p>
+<h3 id="keyboard-first-craft">
+  Keyboard-First Craft
+  <a href="#keyboard-first-craft" class="heading-anchor">#</a>
+</h3>
+<p>A few quiet details make long sessions pleasant: out-of-the-box Vim and Jupyter bindings (<code>j/k</code>, <code>a/b</code>, <code>dd/yy/p</code>, <code>u</code>, <code>f</code> to fork, <code>s</code> to sandbox), automatic disk-persisted revision history with unified diffs and one-click undo across both human and AI edits, a minimalist right-edge tick-rail cell navigator (the same pattern used on this blog), <code>?file=...#cell_id</code> deep links, and calm Swiss Light and Matte Dark themes.</p>
+<h2 id="sharing-the-idea-not-the-code">
+  Sharing the Idea, Not the Code
+  <a href="#sharing-the-idea-not-the-code" class="heading-anchor">#</a>
+</h2>
+<p>If you visit the <a href="https://paul.mou.dev/xing/">promo page</a> or <a href="https://github.com/moomou/xing">GitHub repository</a>, you will notice that I am sharing the walkthrough video and design write-up rather than packaging and open-sourcing the implementation.</p>
+<p>That is intentional. When coding agents can build software at scale, code itself is no longer the scarce artifact. A decent coding agent can take the ideas above — linear cell-level branching, AST-targeted CoW sandboxes, hot-reloadable plugins, and runtime-aware AI loops — and churn out a working implementation tailored to your own stack, keybindings, and preferred model CLI in an afternoon.</p>
+<p>Shipping a public codebase means maintaining configuration matrices, cross-platform edge cases, and extension APIs for workflows I do not have. Sharing the idea passes along the part that actually took real iteration: figuring out what an interactive compute studio should look like when AI is already doing most of the coding. Take the pieces you like, change the ones you disagree with, and let your agent build your own version.</p>
+<ul>
+<li>Promo page &amp; walkthrough: <a href="https://paul.mou.dev/xing/">paul.mou.dev/xing</a></li>
+<li>Walkthrough video (MP4): <a href="https://paul.mou.dev/xing/assets/xing-demo.mp4">paul.mou.dev/xing/assets/xing-demo.mp4</a></li>
+<li>Repo: <a href="https://github.com/moomou/xing">github.com/moomou/xing</a></li>
+</ul>
+
+		</div>
+
+		<div class="post-tags">
+			
+				
+			
+		</div>
+		</div>
+	<div class="footer wrapper container">
+	<div>since 2017</div>
+	<div class="footer-meta">
+		<a href="/index.xml">rss</a>
+	</div>
+</div>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=trackingcode"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'trackingcode');
+</script>
+
+</body>
+</html>

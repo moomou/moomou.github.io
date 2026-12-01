@@ -12,9 +12,16 @@
 			<copyright>since 2017</copyright>
 		
 		
-			<lastBuildDate>Thu, 12 Nov 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Xing: The Interactive Notebook I Always Wanted</title>
+				<link>/posts/2026-12-01-xing/</link>
+				<pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>/posts/2026-12-01-xing/</guid>
+				<description>&lt;h2 id=&#34;introduction&#34;&gt;&#xA;  Introduction&#xA;  &lt;a href=&#34;#introduction&#34; class=&#34;heading-anchor&#34;&gt;#&lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;Earlier this year, in &lt;a href=&#34;/posts/2026-04-28-software-for-one/&#34;&gt;Software for One&lt;/a&gt;, I wrote about using coding agents to build small personal tools in an afternoon. That shift has accelerated faster than I expected. AI coding has now unlocked the ability to create almost any software at scale, not just single-purpose menu-bar utilities, but full interactive systems with custom editors, isolated compute workers, AST analysis, and hot-reloadable plugin runtimes.&lt;/p&gt;&#xA;&lt;p&gt;When implementation is no longer the bottleneck, the idea matters a lot more. Taste, product judgment, and clarity about what actually creates friction in your workflow become the scarce part of building software.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>ModelWatch: Tracking AI Model Release Cadence</title>
 				<link>/posts/2026-11-12-modelwatch/</link>
