@@ -26,8 +26,8 @@
         <p>
           ML infrastructure engineer building data and compute systems for
           frontier-model pre- and post-training. Architected petabyte-scale
-          pipelines processing trillions of tokens and reliability-critical
-          container platforms supporting RL workloads.
+          pipelines processing trillions of tokens and RL sandbox platforms
+          powering coding and computer-use agents.
         </p>
       </div>
       <div class="info">
@@ -57,17 +57,21 @@
             <h4 class="period">Dec 2024-Present</h4>
             <ul class="detail">
               <li>
-                Set technical direction for RL sandbox infrastructure and
-                guided EROFS-to-OCI migration, resolving critical blockers to
-                unblock code-model post-training and shift 80% of rollout
-                traffic onto a global platform spanning 30+ clusters
+                Led RL sandbox scaling from regional to global for the
+                MAI&nbsp;Code&nbsp;2 launch, directing EROFS-to-OCI conversion
+                to unlock rollouts across 30+ clusters
+              </li>
+              <li>
+                Drove 0-to-1 cross-functional execution of a macOS RL sandbox
+                platform for computer-use agent training, from planning to
+                launch in under a quarter
               </li>
               <li>
                 Architected petabyte-scale Spark/Ray pipelines processing
                 trillions of tokens from 3B+ PDFs for LLM pre-training; ran
-                ablations to refine data-mixture strategies
+                ablations to tune data mixtures
               </li>
-              <li>
+              <li hidden>
                 Engineered filtering and deduplication workflows using vector
                 embeddings and LLM-as-a-judge to curate high-fidelity
                 pre-training datasets
@@ -161,6 +165,17 @@
               <a
                 target="_blank"
                 rel="noopener noreferrer"
+                href="https://paul.mou.dev/posts/2026-05-24-mini-sglang/"
+                >mini_sglang</a
+              >
+              - Built a minimal Qwen3 LLM inference engine from scratch with
+              paged KV cache, continuous batching, radix prefix caching, and
+              SSE streaming
+            </li>
+            <li class="project">
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
                 href="https://paul.mou.dev/posts/2026-03-10-flow/"
                 >Flow Matching from Scratch</a
               >
@@ -177,8 +192,9 @@
         </div>
         <div class="content">
           <p class="compact-detail">
-            Python, Go, Rust; PyTorch, Ray, Spark; Kubernetes, Docker, Kafka,
-            gRPC; distributed systems, ML data and compute infrastructure
+            Python, Go, Rust; PyTorch, Ray, Spark; Kubernetes, Docker/OCI,
+            Kafka, gRPC; distributed systems, ML data and compute
+            infrastructure
           </p>
         </div>
       </div>
